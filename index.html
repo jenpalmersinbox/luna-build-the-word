@@ -1,0 +1,182 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Build the Word sub-</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&family=Fredoka:wght@500;600&display=swap">
+<style>
+:root{
+  --bg:#fbf6ee; --card:#ffffff; --fg:#2b2a33; --muted:#6b6878; --line:#e6dccb;
+  --accent:#2f7d6d; --accent-ink:#ffffff; --vowel:#d9480f;
+  --pre:#ffd9a8; --pre-ink:#6b3a00; --base:#cfe9e2; --base-ink:#1f5a4e; --slot:#f3ecde;
+  --bad:#b4476b; --bad-bg:#fbe4ec; --good-bg:#e6f5ee; --shadow:0 6px 24px rgba(60,40,10,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#1b1a22; --card:#26252f; --fg:#f2eee6; --muted:#a8a4b5; --line:#3a3948;
+    --accent:#6cc3b0; --accent-ink:#10231f; --vowel:#ff9a5c;
+    --pre:#6b4a1c; --pre-ink:#ffe4bd; --base:#25433d; --base-ink:#bfeade; --slot:#302f3b;
+    --bad:#f19ab8; --bad-bg:#44222f; --good-bg:#21392f; --shadow:0 6px 24px rgba(0,0,0,.35); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1b1a22; --card:#26252f; --fg:#f2eee6; --muted:#a8a4b5; --line:#3a3948;
+  --accent:#6cc3b0; --accent-ink:#10231f; --vowel:#ff9a5c;
+  --pre:#6b4a1c; --pre-ink:#ffe4bd; --base:#25433d; --base-ink:#bfeade; --slot:#302f3b;
+  --bad:#f19ab8; --bad-bg:#44222f; --good-bg:#21392f; --shadow:0 6px 24px rgba(0,0,0,.35); color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:"Nunito",system-ui,sans-serif;font-size:16px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px}
+.wrap{max-width:820px;margin:0 auto}
+h1{font-family:"Fredoka",sans-serif;font-weight:600;font-size:1.7rem;margin:0 0 2px}
+.sub{color:var(--muted);margin:0 0 14px}
+.steps{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.dot{width:28px;height:8px;border-radius:6px;background:var(--line)}
+.dot.on{background:var(--accent)}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:22px 14px;text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:16px}
+.clue{font-weight:800;font-size:1.2rem;max-width:560px}
+.badge{display:inline-block;font-weight:800;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:3px 12px;background:var(--bad-bg);color:var(--bad)}
+.build{display:flex;gap:8px;justify-content:center;align-items:flex-end;flex-wrap:nowrap;max-width:100%}
+.slotwrap.grp{flex-direction:column}
+.baseslots{display:flex;gap:6px;justify-content:center}
+.slotwrap{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.slotlabel{font-size:.8rem;font-weight:800;color:var(--muted);letter-spacing:.05em;text-transform:uppercase}
+.slot{min-width:clamp(52px,12vw,96px);height:clamp(70px,16vw,110px);padding:0 4px;border:3px dashed var(--line);background:var(--slot);border-radius:18px;display:flex;align-items:center;justify-content:center;transition:border-color .15s,background .15s}
+.slot.over{border-color:var(--accent);background:var(--good-bg)}
+.slot.shake{animation:shake .35s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.tile{font-family:"Fredoka",sans-serif;font-weight:600;font-size:clamp(1.8rem,8vw,3.4rem);line-height:1;padding:14px 20px;border-radius:16px;border:0;cursor:grab;user-select:none;touch-action:none;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.tile.pre{background:var(--pre);color:var(--pre-ink)}
+.tile.base{background:var(--base);color:var(--base-ink)}
+.tile .v{color:var(--vowel)}
+.tile.drag{opacity:.5}
+.tile.sound{padding:12px 16px}
+.tile.ok{outline:3px solid var(--accent)}
+.bank{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;min-height:70px;padding:10px;border-radius:16px;background:var(--bg);border:1px solid var(--line);width:100%}
+.joined{display:flex;justify-content:center}
+.joined .tile{border-radius:0;box-shadow:none;cursor:default}
+.joined .tile:first-child{border-radius:16px 0 0 16px}
+.joined .tile:last-child{border-radius:0 16px 16px 0}
+.msg{min-height:3.2em;font-size:1.05rem;max-width:560px}
+.msg.good{color:var(--accent);font-weight:800}
+.msg.try{color:var(--bad);font-weight:800}
+.controls{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+.btn{border:2px solid var(--accent);background:var(--card);color:var(--accent);border-radius:12px;padding:10px 18px;font:800 1rem "Nunito",sans-serif;cursor:pointer}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+</style>
+
+<div class="wrap">
+  <h1>Build the Word: sub-</h1>
+  <p class="sub">Read the clue. Build the word: the prefix tile sub- goes first, then build the base word one sound at a time, left to right. Every tile in the pile gets used. Drag a tile into a box, or tap a tile to send it to the next box.</p>
+  <div class="steps" id="steps"></div>
+  <div class="stage">
+    <div class="clue" id="clue"></div>
+    <div><span class="badge" id="ns" hidden>Nonsense word</span></div>
+    <div class="build" id="build"></div>
+    <div class="bank" id="bank" aria-label="tile bank"></div>
+    <div class="msg" id="msg"></div>
+  </div>
+  <div class="controls">
+    <button class="btn" id="reset">Start over</button>
+    <button class="btn primary" id="next" style="display:none">Next word</button>
+  </div>
+</div>
+
+<script>
+// units = the base word, one sound (letter or letter group) per tile. Blends are separate. "sub" is always ONE tile.
+// extra = optional wrong tiles added to the pile (none right now, to keep it simple).
+const W=[
+ {units:["s","e","t"],extra:[],clue:"A small group that sits under a big group is a ...",say:"sub | set. A subset is a group under a bigger group."},
+ {units:["p","l","o","t"],extra:[],clue:"A story that goes on under the main story is a ...",say:"sub | plot. A subplot is a story under the main story."},
+ {units:["t","e","x","t"],extra:[],clue:"The meaning that is under the words, not said out loud, is the ...",say:"sub | text. Subtext is the meaning underneath."},
+ {units:["t","r","a","c","t"],extra:[],clue:"To take a number away is to ... (math word!)",say:"sub | tract. Subtract: take away."},
+ {units:["s","i","d","e"],extra:[],clue:"When a storm dies down and goes lower, it begins to ...",say:"sub | side. Subside: sink down to a lower level."},
+ {units:["l","e","t"],extra:[],clue:"When you rent your apartment to someone else, you ...",say:"sub | let. Sublet: rent out what you are already renting."},
+ {units:["w","a","y"],extra:[],clue:"A train that runs under the street is a ...",say:"sub | way. A subway runs under the ground."},
+ {units:["t","a","s","k"],extra:[],clue:"A small job that is part of a bigger job is a ...",say:"sub | task. A subtask is a small job under a bigger job."},
+ {units:["t","r","i","m"],extra:[],clue:"Build this nonsense word: sub + trim. It is not a real word, but you can still read it. Careful: there is no t after the b!",say:"sub | trim. Read it: subtrim. The prefix says /sub/.",ns:true}
+];
+const VOW=new Set("aeiou");
+const $=id=>document.getElementById(id);
+let n=0,tiles=[],slots=[],solved=false; // slots[0]=prefix; slots[1..]=base sounds; each holds a tile id or null
+function html(txt){return [...txt].map(c=>VOW.has(c)?'<span class="v">'+c+'</span>':c).join("")}
+function shuffle(a){a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
+function expected(k){const w=W[n];return k===0?"sub":w.units[k-1]}
+function tileById(id){return tiles.find(t=>t.id===id)}
+function slotOf(id){return slots.indexOf(id)}
+function say(msg,cls){$("msg").textContent=msg;$("msg").className="msg "+(cls||"")}
+function makeTile(t){
+  const b=document.createElement("div");
+  b.className="tile "+(t.text==="sub"?"pre":"base sound");b.innerHTML=html(t.text);b.draggable=true;b.tabIndex=0;b.setAttribute("role","button");
+  b.setAttribute("aria-label","tile "+t.text);
+  b.addEventListener("dragstart",e=>{if(solved){e.preventDefault();return}e.dataTransfer.setData("text/plain",t.id);b.classList.add("drag")});
+  b.addEventListener("dragend",()=>b.classList.remove("drag"));
+  b.onclick=()=>{if(!solved)tap(t)};
+  b.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();b.click()}};
+  return b;
+}
+function load(){
+  const w=W[n];solved=false;
+  $("steps").innerHTML=W.map((_,k)=>'<div class="dot'+(k<=n?' on':'')+'"></div>').join("");
+  $("clue").textContent=w.clue;$("ns").hidden=!w.ns;say("");$("next").style.display="none";
+  tiles=[{id:"pre",text:"sub"}].concat(w.units.concat(w.extra).map((u,k)=>({id:"u"+k,text:u})));
+  tiles=shuffle(tiles);
+  slots=new Array(w.units.length+1).fill(null);
+  // build slot UI
+  const b=$("build");b.innerHTML="";
+  const mk=(k,label)=>{
+    const wrap=document.createElement("div");wrap.className="slotwrap";
+    const s=document.createElement("div");s.className="slot";s.id="slot"+k;
+    s.addEventListener("dragover",e=>{e.preventDefault();s.classList.add("over")});
+    s.addEventListener("dragleave",()=>s.classList.remove("over"));
+    s.addEventListener("drop",e=>{e.preventDefault();s.classList.remove("over");place(e.dataTransfer.getData("text/plain"),k)});
+    wrap.appendChild(s);
+    if(label){const l=document.createElement("div");l.className="slotlabel";l.textContent=label;wrap.appendChild(l)}
+    return wrap;
+  };
+  b.appendChild(mk(0,"prefix"));
+  const grp=document.createElement("div");grp.className="slotwrap grp";
+  const row=document.createElement("div");row.className="baseslots";
+  for(let k=1;k<slots.length;k++)row.appendChild(mk(k,""));
+  const lab=document.createElement("div");lab.className="slotlabel";lab.textContent="base word: one sound per box";
+  grp.appendChild(row);grp.appendChild(lab);b.appendChild(grp);
+  render();
+}
+function render(){
+  const bank=$("bank");bank.innerHTML="";bank.style.display="";
+  for(let k=0;k<slots.length;k++){const s=$("slot"+k);s.innerHTML="";s.classList.remove("over")}
+  tiles.forEach(t=>{
+    const k=slotOf(t.id),el=makeTile(t);
+    if(k>=0){el.classList.add("ok");$("slot"+k).appendChild(el)}else bank.appendChild(el);
+  });
+}
+function place(id,k){
+  const t=tileById(id);if(!t||solved)return;
+  if(slots[k]){say("That box is full. Tap the tile in it to take it out first.","try");return}
+  if(t.text!==expected(k)){
+    const s=$("slot"+k);s.classList.remove("shake");void s.offsetWidth;s.classList.add("shake");
+    say(k===0?"The prefix goes first, at the front of the word.":"Say the word slowly. What sound comes next?","try");return}
+  slots=slots.map(x=>x===id?null:x);slots[k]=id;say("");render();
+  if(slots.every(x=>x)){finish()}
+}
+function tap(t){
+  const k=slotOf(t.id);
+  if(k>=0){slots[k]=null;render();say("");return}
+  let next=slots.findIndex(x=>!x);
+  if(next<0)return;
+  // prefix tile always goes in box 0
+  if(t.text==="sub"&&!slots[0])next=0;
+  place(t.id,next);
+}
+function finish(){
+  solved=true;const w=W[n];
+  $("build").innerHTML='<div class="joined"><div class="tile pre">'+html("sub")+'</div><div class="tile base">'+html(w.units.join(""))+'</div></div>';
+  $("bank").style.display="none";
+  say(w.say,"good");$("next").style.display="";
+}
+$("reset").onclick=()=>load();
+$("next").onclick=()=>{n=(n+1)%W.length;load()};
+load();
+</script>
+
+</body></html>
